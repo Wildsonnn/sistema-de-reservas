@@ -229,4 +229,8 @@ venv/
 htmlcov/
 .coverage
 *.egg-info/
+<<<<<<< HEAD
 >>>>>>> f8b66df (Initial commit: Sistema de Reservas API)
+=======
+.claude/
+>>>>>>> 30ed4e8 (Primeiro commit)

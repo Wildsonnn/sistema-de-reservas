@@ -19,8 +19,8 @@ def criar_reserva(data: ReservaCreate, db: Session = Depends(get_db)):
 
 @router.get("", response_model=list[ReservaRead])
 def listar_reservas(
-    skip: int = 0,
-    limit: int = 100,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
     status_filtro: ReservaStatus | None = Query(default=None, alias="status"),
     cliente_id: int | None = None,
     recurso_id: int | None = None,

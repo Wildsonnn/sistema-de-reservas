@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
@@ -15,8 +15,13 @@ def criar_recurso(data: RecursoCreate, db: Session = Depends(get_db)):
 
 
 @router.get("", response_model=list[RecursoRead])
-def listar_recursos(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    return recurso_service.listar_recursos(db, skip, limit)
+def listar_recursos(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
+    incluir_inativos: bool = False,
+    db: Session = Depends(get_db),
+):
+    return recurso_service.listar_recursos(db, skip, limit, incluir_inativos)
 
 
 @router.get("/{recurso_id}", response_model=RecursoRead)

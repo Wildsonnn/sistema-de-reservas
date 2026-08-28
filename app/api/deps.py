@@ -22,8 +22,8 @@ def get_current_user(db: Session = Depends(get_db), token: str = Depends(oauth2_
         user_id = payload.get("sub")
         if user_id is None:
             raise credentials_exception
-    except InvalidTokenError:
-        raise credentials_exception
+    except InvalidTokenError as err:
+        raise credentials_exception from err
 
     user = db.get(User, int(user_id))
     if user is None or not user.is_active:

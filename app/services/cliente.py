@@ -14,13 +14,15 @@ def criar_cliente(db: Session, data: ClienteCreate) -> Cliente:
 
 def obter_cliente(db: Session, cliente_id: int) -> Cliente:
     cliente = cliente_repo.get(db, cliente_id)
-    if not cliente:
+    if not cliente or not cliente.ativo:
         raise NotFoundError(f"Cliente {cliente_id} nao encontrado.")
     return cliente
 
 
-def listar_clientes(db: Session, skip: int = 0, limit: int = 100) -> list[Cliente]:
-    return cliente_repo.get_multi(db, skip, limit)
+def listar_clientes(
+    db: Session, skip: int = 0, limit: int = 100, incluir_inativos: bool = False
+) -> list[Cliente]:
+    return cliente_repo.get_multi(db, skip, limit, incluir_inativos)
 
 
 def atualizar_cliente(db: Session, cliente_id: int, data: ClienteUpdate) -> Cliente:
@@ -32,4 +34,4 @@ def atualizar_cliente(db: Session, cliente_id: int, data: ClienteUpdate) -> Clie
 
 def remover_cliente(db: Session, cliente_id: int) -> None:
     cliente = obter_cliente(db, cliente_id)
-    cliente_repo.delete(db, cliente)
+    cliente_repo.deactivate(db, cliente)

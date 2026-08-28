@@ -50,3 +50,27 @@ def test_atualizar_e_remover_cliente(client, auth_headers):
 def test_clientes_requer_autenticacao(client):
     resp = client.get("/api/v1/clientes")
     assert resp.status_code == 401
+
+
+def test_cliente_removido_some_da_listagem_mas_aparece_com_incluir_inativos(client, auth_headers):
+    resp = client.post(
+        "/api/v1/clientes",
+        json={"nome": "Paulo", "email": "paulo@example.com"},
+        headers=auth_headers,
+    )
+    cliente_id = resp.json()["id"]
+
+    client.delete(f"/api/v1/clientes/{cliente_id}", headers=auth_headers)
+
+    resp = client.get("/api/v1/clientes", headers=auth_headers)
+    assert not any(c["id"] == cliente_id for c in resp.json())
+
+    resp = client.get(
+        "/api/v1/clientes", params={"incluir_inativos": True}, headers=auth_headers
+    )
+    assert any(c["id"] == cliente_id for c in resp.json())
+
+
+def test_listar_clientes_limit_acima_do_teto_e_rejeitado(client, auth_headers):
+    resp = client.get("/api/v1/clientes", params={"limit": 101}, headers=auth_headers)
+    assert resp.status_code == 422

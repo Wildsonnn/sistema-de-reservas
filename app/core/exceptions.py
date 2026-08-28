@@ -14,3 +14,7 @@ class NotFoundError(AppException):
 
 class ConflictError(AppException):
     status_code = 409
+
+
+class UnauthorizedError(AppException):
+    status_code = 401

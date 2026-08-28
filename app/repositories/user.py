@@ -18,3 +18,10 @@ def create(db: Session, email: str, hashed_password: str) -> User:
     db.commit()
     db.refresh(user)
     return user
+
+
+def update_password(db: Session, user: User, hashed_password: str) -> User:
+    user.hashed_password = hashed_password
+    db.commit()
+    db.refresh(user)
+    return user

@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core.rate_limit import auth_rate_limiter
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
@@ -30,6 +31,7 @@ app.dependency_overrides[get_db] = override_get_db
 @pytest.fixture(autouse=True)
 def _reset_db():
     Base.metadata.create_all(bind=engine)
+    auth_rate_limiter._hits.clear()
     yield
     Base.metadata.drop_all(bind=engine)
 

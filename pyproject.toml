@@ -1,0 +1,25 @@
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+# alembic/versions segue o template padrao do Alembic (Union/Sequence, sem
+# ordenacao de imports) — nao vale a pena brigar com o autogenerate por isso.
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+# E501: formatado pelo comprimento de linha do editor, nao pelo lint.
+# B008: `Depends(...)` como valor padrao e o padrao idiomatico do FastAPI.
+ignore = ["E501", "B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/main.py"]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:"]

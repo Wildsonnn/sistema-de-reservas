@@ -14,13 +14,15 @@ def criar_recurso(db: Session, data: RecursoCreate) -> Recurso:
 
 def obter_recurso(db: Session, recurso_id: int) -> Recurso:
     recurso = recurso_repo.get(db, recurso_id)
-    if not recurso:
+    if not recurso or not recurso.ativo:
         raise NotFoundError(f"Recurso {recurso_id} nao encontrado.")
     return recurso
 
 
-def listar_recursos(db: Session, skip: int = 0, limit: int = 100) -> list[Recurso]:
-    return recurso_repo.get_multi(db, skip, limit)
+def listar_recursos(
+    db: Session, skip: int = 0, limit: int = 100, incluir_inativos: bool = False
+) -> list[Recurso]:
+    return recurso_repo.get_multi(db, skip, limit, incluir_inativos)
 
 
 def atualizar_recurso(db: Session, recurso_id: int, data: RecursoUpdate) -> Recurso:
@@ -32,4 +34,4 @@ def atualizar_recurso(db: Session, recurso_id: int, data: RecursoUpdate) -> Recu
 
 def remover_recurso(db: Session, recurso_id: int) -> None:
     recurso = obter_recurso(db, recurso_id)
-    recurso_repo.delete(db, recurso)
+    recurso_repo.deactivate(db, recurso)

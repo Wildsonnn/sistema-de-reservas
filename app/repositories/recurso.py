@@ -13,8 +13,13 @@ def get_by_nome(db: Session, nome: str) -> Recurso | None:
     return db.execute(select(Recurso).where(Recurso.nome == nome)).scalar_one_or_none()
 
 
-def get_multi(db: Session, skip: int = 0, limit: int = 100) -> list[Recurso]:
-    stmt = select(Recurso).order_by(Recurso.nome).offset(skip).limit(limit)
+def get_multi(
+    db: Session, skip: int = 0, limit: int = 100, incluir_inativos: bool = False
+) -> list[Recurso]:
+    stmt = select(Recurso)
+    if not incluir_inativos:
+        stmt = stmt.where(Recurso.ativo.is_(True))
+    stmt = stmt.order_by(Recurso.nome).offset(skip).limit(limit)
     return list(db.execute(stmt).scalars())
 
 
@@ -34,6 +39,6 @@ def update(db: Session, recurso: Recurso, data: RecursoUpdate) -> Recurso:
     return recurso
 
 
-def delete(db: Session, recurso: Recurso) -> None:
-    db.delete(recurso)
+def deactivate(db: Session, recurso: Recurso) -> None:
+    recurso.ativo = False
     db.commit()

@@ -1,14 +1,12 @@
 import enum
 from datetime import date as date_
-from datetime import datetime
 from datetime import time as time_
 
-from sqlalchemy import Date, DateTime, ForeignKey, Time
+from sqlalchemy import Date, ForeignKey, Index, Time
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base_class import Base
+from app.db.base_class import Base, TimestampMixin
 from app.models.cliente import Cliente
 from app.models.recurso import Recurso
 
@@ -18,8 +16,17 @@ class ReservaStatus(str, enum.Enum):
     CANCELADA = "cancelada"
 
 
-class Reserva(Base):
+class Reserva(Base, TimestampMixin):
     __tablename__ = "reservas"
+    __table_args__ = (
+        Index(
+            "ix_reservas_recurso_data_horario",
+            "recurso_id",
+            "data",
+            "hora_inicio",
+            "hora_fim",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     cliente_id: Mapped[int] = mapped_column(ForeignKey("clientes.id", ondelete="CASCADE"), nullable=False)
@@ -37,7 +44,6 @@ class Reserva(Base):
         default=ReservaStatus.CONFIRMADA,
         nullable=False,
     )
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     cliente: Mapped["Cliente"] = relationship(back_populates="reservas")
     recurso: Mapped["Recurso"] = relationship(back_populates="reservas")
